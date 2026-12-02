@@ -1,0 +1,19 @@
+# Lancement de toute l'infrastructure : docker compose up --build
+# Le client Swing se lance ensuite sur la machine hote (./run-client.sh).
+services:
+  server:
+    build: .
+    command: ["-Djava.rmi.server.hostname=localhost", "-Dnode.peers=node2:9002,node3:9003", "-Dmonitor.host=monitor",
+              "-Dfeed.coingecko=true", "tn.fss.blockwave.server.ServerMain"]
+    ports: ["1099:1099", "1100:1100", "61616:61616"]
+    depends_on: [monitor]
+  node2:
+    build: .
+    command: ["-Dmonitor.host=monitor", "tn.fss.blockwave.node.NodeMain", "9002", "server:9001,node3:9003"]
+  node3:
+    build: .
+    command: ["-Dmonitor.host=monitor", "tn.fss.blockwave.node.NodeMain", "9003", "server:9001,node2:9002"]
+  monitor:
+    build: .
+    command: ["tn.fss.blockwave.monitoring.MonitorMain"]
+    ports: ["9999:9999/udp"]
